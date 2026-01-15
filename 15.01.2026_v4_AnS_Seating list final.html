@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="Guest Seating Chart for Ashan & Steffi's Wedding">
+    <meta name="theme-color" content="#fdfbf7">
+    <title>Ashan & Steffi • Guest Seating Chart</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Great+Vibes&family=Lato:wght@300;400;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- Reset & Variables --- */
+        :root {
+            --burgundy-deep: #580a14;
+            --burgundy-main: #8B1538;
+            --burgundy-light: #b03a5c;
+            
+            --gold-dark: #8a6c1e;
+            --gold-main: #c5a043;
+            --gold-light: #e6c873;
+            --gold-pale: #f9f1d5;
+
+            --bg-cream: #fdfbf7;
+            --bg-white: #ffffff;
+            
+            --text-dark: #1a1a1a;
+            --text-gray: #555555;
+            --text-light: #888888;
+
+            --shadow-soft: 0 10px 40px -10px rgba(139, 21, 56, 0.08);
+            --shadow-card: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            --shadow-card-hover: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            
+            --border-radius: 16px;
+            --ease-snap: cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            background-color: var(--bg-cream);
+            color: var(--text-dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.04'/%3E%3C/svg%3E");
+        }
+
+        /* --- Animations --- */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes float { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-15px) rotate(3deg); } }
+        
+        /* --- Background Decor --- */
+        .decor-layer {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+            will-change: transform;
+        }
+        .decor-item {
+            position: absolute;
+            opacity: 0.05;
+            fill: var(--burgundy-main);
+            animation: float 20s ease-in-out infinite;
+        }
+        .decor-1 { top: -5%; left: -5%; width: 300px; animation-duration: 30s; }
+        .decor-2 { bottom: -5%; right: -5%; width: 400px; animation-duration: 35s; animation-delay: -5s; }
+
+        /* --- Fixed Logo --- */
+        .fixed-logo-container {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: opacity 0.6s ease, transform 0.6s var(--ease-snap);
+            pointer-events: none; /* Let clicks pass through until visible */
+            filter: drop-shadow(0 4px 6px rgba(138, 108, 30, 0.3));
+        }
+
+        .fixed-logo-container.visible {
+            opacity: 1;
+            transform: scale(1);
+            pointer-events: auto;
+        }
+
+        /* The actual SVG logo styling */
+        .logo-svg {
+            width: 70px;
+            height: 70px;
+            transition: transform 0.1s ease-out; /* For the scroll movement */
+        }
+
+        /* --- Layout --- */
+        .main-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 60px 20px 100px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* --- Header --- */
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeIn 0.8s var(--ease-snap);
+            padding-top: 20px;
+            transition: all 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+            transform-origin: top center;
+            will-change: transform, opacity;
+        }
+        
+        /* The "Vanishing" State */
+        header.minimized {
+            opacity: 0;
+            transform: translate(-30%, -80px) scale(0.6);
+            pointer-events: none;
+        }
+
+        .date-badge {
+            display: inline-block;
+            font-family: 'Cinzel', serif;
+            font-size: 0.95rem;
+            letter-spacing: 3px;
+            color: var(--gold-dark);
+            border-bottom: 1px solid var(--gold-main);
+            padding-bottom: 6px;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+        }
+        h1 {
+            font-family: 'Great Vibes', cursive;
+            font-size: clamp(4rem, 13vw, 6.5rem);
+            line-height: 1.3;
+            margin-bottom: 10px;
+            padding: 10px 0;
+            background: linear-gradient(45deg, var(--burgundy-main), #4a0d14);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.05);
+        }
+        .subtitle {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.25rem;
+            color: var(--text-gray);
+            font-style: italic;
+            opacity: 0.8;
+        }
+
+        /* --- Stats Row --- */
+        .stats-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            height: 40px;
+            animation: fadeIn 0.8s var(--ease-snap) 0.1s backwards;
+        }
+        
+        .stat-pill {
+            background: rgba(255,255,255,0.9);
+            padding: 8px 24px;
+            border-radius: 50px;
+            border: 1px solid rgba(139, 21, 56, 0.15);
+            font-size: 0.95rem;
+            color: var(--burgundy-main);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: var(--shadow-card);
+            transition: all 0.3s var(--ease-snap);
+        }
+
+        .subtotal-pill {
+            background: var(--burgundy-main);
+            color: white;
+            border-color: var(--burgundy-main);
+            transform: scale(0.9);
+            opacity: 0;
+            display: none;
+        }
+        
+        .subtotal-pill.visible {
+            display: flex;
+            transform: scale(1);
+            opacity: 1;
+            animation: popIn 0.3s var(--ease-snap);
+        }
+        
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* --- Search Area --- */
+        .search-wrapper-outer {
+            position: sticky;
+            top: 20px;
+            z-index: 100;
+            margin-bottom: 40px;
+            transition: transform 0.4s var(--ease-snap), opacity 0.3s ease;
+        }
+
+        .search-wrapper-outer.hide-nav {
+            transform: translateY(-150%);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .search-box {
+            position: relative;
+            max-width: 600px;
+            margin: 0 auto;
+            transform-origin: center;
+            transition: transform 0.2s var(--ease-snap);
+        }
+
+        .search-box:focus-within {
+            transform: scale(1.01);
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 18px 50px 18px 60px;
+            border-radius: 50px;
+            border: 1px solid rgba(139, 21, 56, 0.1);
+            background: rgba(255, 255, 255, 0.95);
+            font-family: 'Lato', sans-serif;
+            font-size: 1.1rem;
+            box-shadow: 0 10px 30px -5px rgba(139, 21, 56, 0.1), 0 4px 12px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            color: var(--text-dark);
+            outline: none;
+            appearance: none;
+        }
+
+        .search-input:focus {
+            border-color: var(--burgundy-light);
+            box-shadow: 0 15px 35px -5px rgba(139, 21, 56, 0.15);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 24px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--burgundy-main);
+            width: 22px;
+            height: 22px;
+            opacity: 0.7;
+        }
+
+        .clear-btn {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #f2f2f2;
+            border: none;
+            border-radius: 50%;
+            width: 26px;
+            height: 26px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            cursor: pointer;
+            font-size: 14px;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.2s;
+        }
+
+        .search-input:not(:placeholder-shown) ~ .clear-btn {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* --- Guest List (Cards) --- */
+        .guest-list {
+            list-style: none;
+            display: grid;
+            gap: 16px;
+        }
+        
+        .guest-card {
+            background: white;
+            padding: 22px 28px;
+            border-radius: var(--border-radius);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-card);
+            border: 1px solid rgba(255,255,255,0.5);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s var(--ease-snap), box-shadow 0.2s var(--ease-snap);
+            will-change: transform, box-shadow;
+        }
+
+        .guest-card::after {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; bottom: 0;
+            width: 4px;
+            background: linear-gradient(to bottom, var(--burgundy-main), var(--gold-main));
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .guest-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-card-hover);
+        }
+
+        .guest-card:hover::after {
+            opacity: 1;
+        }
+
+        .guest-info {
+            flex: 1;
+            padding-right: 15px;
+        }
+        
+        .guest-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 4px;
+            letter-spacing: -0.01em;
+        }
+
+        /* Empty meta container if no content, but kept for spacing/structure if needed later */
+        .guest-meta {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 0;
+        }
+        
+        .table-assignment {
+            text-align: right;
+            background: linear-gradient(135deg, #fafafa, #ffffff);
+            padding: 12px 24px;
+            border-radius: 14px;
+            border: 1px solid rgba(0,0,0,0.04);
+            min-width: 100px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.01);
+        }
+
+        .table-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--gold-dark);
+            margin-bottom: 4px;
+            font-weight: 700;
+        }
+        
+        .table-number {
+            font-family: 'Cinzel', serif;
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--burgundy-main);
+            line-height: 1;
+        }
+
+        /* --- Empty State --- */
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: var(--text-gray);
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .empty-state.visible { display: block; opacity: 1; }
+        .empty-icon { font-size: 3.5rem; margin-bottom: 20px; opacity: 0.3; filter: grayscale(1); }
+        .empty-state h3 { font-family: 'Playfair Display', serif; font-size: 1.5rem; margin-bottom: 10px; color: var(--burgundy-main); }
+
+        /* --- Highlight --- */
+        .highlight {
+            background-color: rgba(255, 215, 0, 0.25);
+            color: var(--text-dark);
+            font-weight: 700;
+            border-radius: 2px;
+            padding: 0 1px;
+            box-shadow: 0 1px 0 rgba(0,0,0,0.1);
+        }
+
+        /* --- Modal --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(44, 44, 44, 0.4);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-container {
+            background: var(--bg-white);
+            width: 100%;
+            max-width: 500px;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 40px 60px -15px rgba(0, 0, 0, 0.3);
+            transform: scale(0.95) translateY(20px);
+            transition: transform 0.3s var(--ease-snap);
+            display: flex;
+            flex-direction: column;
+            max-height: 85vh;
+        }
+
+        .modal-overlay.active .modal-container {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--burgundy-main), #6b0f1a);
+            padding: 35px 30px;
+            text-align: center;
+            color: white;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .modal-title {
+            font-family: 'Cinzel', serif;
+            font-size: 2.2rem;
+            margin-bottom: 5px;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px; right: 20px;
+            background: rgba(255,255,255,0.15);
+            border: none;
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            color: white;
+            font-size: 1.6rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+        .modal-close:hover { background: rgba(255,255,255,0.3); }
+
+        .modal-body {
+            padding: 0 0 30px;
+            overflow-y: auto;
+            flex-grow: 1;
+            -webkit-overflow-scrolling: touch; 
+        }
+
+        .table-guest-item {
+            padding: 18px 30px;
+            border-bottom: 1px solid rgba(0,0,0,0.04);
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            transition: background 0.2s;
+        }
+        
+        .table-guest-item:hover { background: #fcfcfc; }
+        .table-guest-item:last-child { border-bottom: none; }
+
+        .avatar-initial {
+            width: 42px; height: 42px;
+            background: var(--gold-pale);
+            color: var(--burgundy-main);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        /* --- Footer --- */
+        footer {
+            text-align: center;
+            margin-top: 80px;
+            color: var(--text-light);
+            font-size: 0.9rem;
+            padding-bottom: 30px;
+            opacity: 0.7;
+        }
+        .footer-heart { color: var(--burgundy-main); animation: heartbeat 1.5s infinite; display: inline-block; }
+        @keyframes heartbeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+
+    </style>
+</head>
+<body>
+
+    <!-- SVG Definitions for Gold Gradient -->
+    <svg width="0" height="0">
+        <defs>
+            <linearGradient id="goldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:#bf953f;stop-opacity:1" />
+                <stop offset="25%" style="stop-color:#fcf6ba;stop-opacity:1" />
+                <stop offset="50%" style="stop-color:#b38728;stop-opacity:1" />
+                <stop offset="75%" style="stop-color:#fbf5b7;stop-opacity:1" />
+                <stop offset="100%" style="stop-color:#aa771c;stop-opacity:1" />
+            </linearGradient>
+            <filter id="metallicShine">
+                <feSpecularLighting result="spec" specularConstant="1.2" specularExponent="20" lighting-color="#fff">
+                    <fePointLight x="-5000" y="-10000" z="20000"/>
+                </feSpecularLighting>
+                <feComposite in="spec" in2="SourceAlpha" operator="in" result="specOut"/>
+                <feComposite in="SourceGraphic" in2="specOut" operator="arithmetic" k1="0" k2="1" k3="1" k4="0"/>
+            </filter>
+        </defs>
+    </svg>
+
+    <!-- Fixed Logo Container -->
+    <div class="fixed-logo-container" id="fixedLogo">
+        <!-- Generated Monogram Logo since image wasn't provided -->
+        <svg class="logo-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="50" cy="50" r="48" fill="none" stroke="url(#goldGradient)" stroke-width="2" />
+            <text x="50" y="65" font-family="'Great Vibes', cursive" font-size="40" fill="url(#goldGradient)" text-anchor="middle" filter="url(#metallicShine)">A&S</text>
+        </svg>
+    </div>
+
+    <!-- Decorative Background Elements -->
+    <div class="decor-layer">
+        <svg class="decor-item decor-1" viewBox="0 0 100 100">
+            <path d="M50,0 C20,0 0,20 0,50 C0,80 20,100 50,100 C80,100 100,80 100,50 C100,20 80,0 50,0 Z M50,90 C30,90 10,70 10,50 C10,30 30,10 50,10 C70,10 90,30 90,50 C90,70 70,90 50,90 Z" />
+        </svg>
+        <svg class="decor-item decor-2" viewBox="0 0 100 100">
+            <path d="M10,10 L90,10 L90,90 L10,90 Z" fill="none" stroke="currentColor" stroke-width="2"/>
+        </svg>
+    </div>
+
+    <div class="main-container">
+        <header id="mainHeader">
+            <div class="date-badge">January 16, 2026</div>
+            <h1>Ashan & Steffi</h1>
+            <p class="subtitle">Please find your seat below</p>
+        </header>
+
+        <div class="stats-row">
+            <!-- Default Table Count -->
+            <div class="stat-pill" id="tableCountPill">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="3" y1="9" x2="21" y2="9"></line>
+                </svg>
+                <span id="tableCount">0 Tables</span>
+            </div>
+            
+            <!-- Search Subtotal Button (Hidden by default) -->
+            <div class="stat-pill subtotal-pill" id="searchCountPill">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                <span id="searchCount">0 Found</span>
+            </div>
+        </div>
+
+        <div class="search-wrapper-outer" id="searchWrapper">
+            <div class="search-box">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="text" class="search-input" id="searchInput" placeholder="Search for your name..." autocomplete="off">
+                <button class="clear-btn" id="clearBtn" aria-label="Clear Search">✕</button>
+            </div>
+        </div>
+
+        <div id="guestListContainer">
+            <ul class="guest-list" id="guestList">
+                <!-- Guest Cards will be injected here -->
+            </ul>
+            
+            <div class="empty-state" id="emptyState">
+                <div class="empty-icon">🕊️</div>
+                <h3>No Guests Found</h3>
+                <p>We couldn't find that name. Please try searching by table number.</p>
+            </div>
+        </div>
+
+        <footer>
+            <p>Made with <span class="footer-heart">♥</span> for the Special Day</p>
+        </footer>
+    </div>
+
+    <!-- Modal for Table Details -->
+    <div class="modal-overlay" id="modal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <button class="modal-close" id="modalClose">×</button>
+                <h2 class="modal-title" id="modalTableTitle">Table 1</h2>
+                <p class="modal-subtitle">Your Table Companions</p>
+            </div>
+            <div class="modal-body">
+                <ul class="table-guest-list" id="modalGuestList">
+                    <!-- Table guests injected here -->
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Data ---
+        const rawData = [
+            { name: "John Besterwitch", table: "Table 1" }, { name: "Kelcey Besterwich", table: "Table 1" }, { name: "John Besterwitch ®", table: "Table 1" }, { name: "John Besterwitch ®", table: "Table 1" }, { name: "Sam Dsouza", table: "Table 1" }, { name: "Luca", table: "Table 1" }, { name: "Althea", table: "Table 1" }, { name: "Blance", table: "Table 1" }, { name: "Sam ®", table: "Table 1" }, { name: "Sam ®", table: "Table 1" },
+            { name: "Mac", table: "Table 2" }, { name: "Amanda", table: "Table 2" }, { name: "Gabrielle", table: "Table 2" }, { name: "Raphael", table: "Table 2" }, { name: "Meera", table: "Table 2" }, { name: "Joe", table: "Table 2" }, { name: "Janet", table: "Table 2" }, { name: "Nikhil", table: "Table 2" }, { name: "Neveah", table: "Table 2" }, { name: "Daniel", table: "Table 2" },
+            { name: "Joel Monteiro", table: "Table 3" }, { name: "Salome", table: "Table 3" }, { name: "Jessy", table: "Table 3" }, { name: "Sonia", table: "Table 3" }, { name: "Jacob", table: "Table 3" }, { name: "Faith", table: "Table 3" }, { name: "Jaden", table: "Table 3" }, { name: "BabuKutty", table: "Table 3" }, { name: "IycyMol", table: "Table 3" },
+            { name: "Olga", table: "Table 4" }, { name: "Fatima", table: "Table 4" }, { name: "Martha", table: "Table 4" }, { name: "Aldine", table: "Table 4" }, { name: "Willy", table: "Table 4" }, { name: "Brenda", table: "Table 4" }, { name: "Hazel", table: "Table 4" }, { name: "Deepa", table: "Table 4" }, { name: "Alan", table: "Table 4" }, { name: "Deepa ®", table: "Table 4" },
+            { name: "Ruchit", table: "Table 5" }, { name: "Saisha", table: "Table 5" }, { name: "Aarsh", table: "Table 5" }, { name: "Shivangi", table: "Table 5" }, { name: "Ayush", table: "Table 5" }, { name: "Shubhangini", table: "Table 5" }, { name: "Haresh", table: "Table 5" }, { name: "Ritika", table: "Table 5" }, { name: "Annalisa", table: "Table 5" }, { name: "Alan", table: "Table 5" },
+            { name: "Sydney", table: "Table 6" }, { name: "Vijay", table: "Table 6" }, { name: "Avica", table: "Table 6" }, { name: "Andrea", table: "Table 6" }, { name: "Caren", table: "Table 6" }, { name: "Funny", table: "Table 6" }, { name: "Robin", table: "Table 6" }, { name: "Angela", table: "Table 6" }, { name: "Arjun", table: "Table 6" }, { name: "Addy", table: "Table 6" },
+            { name: "Twinkle", table: "Table 7" }, { name: "Rebin", table: "Table 7" }, { name: "Savita", table: "Table 7" }, { name: "Roby", table: "Table 7" }, { name: "Rinku", table: "Table 7" }, { name: "Sachin", table: "Table 7" }, { name: "Janani", table: "Table 7" }, { name: "Shaun", table: "Table 7" }, { name: "Lavina", table: "Table 7" }, { name: "Sanjana", table: "Table 7" },
+            { name: "Flora", table: "Table 8" }, { name: "Xavier", table: "Table 8" }, { name: "Felsy", table: "Table 8" }, { name: "Ameeta", table: "Table 8" }, { name: "Jayann", table: "Table 8" }, { name: "Anitha Bala", table: "Table 8" }, { name: "Bala", table: "Table 8" }, { name: "Anju", table: "Table 8" }, { name: "Reagan Mascarenhas", table: "Table 8" }, { name: "Hannah", table: "Table 8" },
+            { name: "Shelomi", table: "Table 9" }, { name: "Dhynieka", table: "Table 9" }, { name: "Shane", table: "Table 9" }, { name: "Shane ®", table: "Table 9" }, { name: "Shane ®", table: "Table 9" }, { name: "Shane ®", table: "Table 9" }, { name: "Bekeren", table: "Table 9" }, { name: "Beulah Ken", table: "Table 9" }, { name: "Kenan Ken", table: "Table 9" },
+            { name: "Samuel George", table: "Table 10" }, { name: "Sheena Samuel", table: "Table 10" }, { name: "Keziah", table: "Table 10" }, { name: "Keren", table: "Table 10" }, { name: "Olivia", table: "Table 10" }, { name: "Suja", table: "Table 10" },
+            { name: "Ps Moni Shyla", table: "Table 11" }, { name: "Ps Moni Shyla", table: "Table 11" }, { name: "Ps Alias Annie", table: "Table 11" }, { name: "Ps Alias Annie", table: "Table 11" }, { name: "Ps Jaylal Bindu", table: "Table 11" }, { name: "Ps Jaylal Bindu", table: "Table 11" }, { name: "Ps Prince Beena", table: "Table 11" }, { name: "Ps Prince Beena", table: "Table 11" }, { name: "Ps Jason Sheena", table: "Table 11" }, { name: "Ps Jason Sheena", table: "Table 11" },
+            { name: "Jitty John", table: "Table 12" }, { name: "Aby", table: "Table 12" }, { name: "Dr. Nithin Panicker", table: "Table 12" }, { name: "Dr. Nainan", table: "Table 12" }, { name: "Dr. Nikitha", table: "Table 12" }, { name: "Rima", table: "Table 12" }, { name: "Tintu", table: "Table 12" }, { name: "Jacob Mathew (1)", table: "Table 12" }, { name: "Kripa Susan", table: "Table 12" },
+            { name: "Prasanna Naidu", table: "Table 13" }, { name: "Prasanna Naidu", table: "Table 13" }, { name: "Ajit ®", table: "Table 13" }, { name: "Ajit ®", table: "Table 13" }, { name: "Darshana", table: "Table 13" }, { name: "Ajit", table: "Table 13" }, { name: "Prabha", table: "Table 13" }, { name: "Sheeba", table: "Table 13" }, { name: "Rubeena", table: "Table 13" },
+            { name: "Nikitha Raj", table: "Table 14" }, { name: "Srishtie", table: "Table 14" }, { name: "Arsheen Wajahat", table: "Table 14" }, { name: "Arsheen Wajahat", table: "Table 14" }, { name: "Sripriya Reddy", table: "Table 14" }, { name: "Sripriya Reddy", table: "Table 14" }, { name: "Sunu Sam", table: "Table 14" }, { name: "Sunu Sam", table: "Table 14" }, { name: "Priya Gaur", table: "Table 14" }, { name: "Priya Gaur", table: "Table 14" },
+            { name: "Gracy", table: "Table 15" }, { name: "Carlton", table: "Table 15" }, { name: "Jagdish", table: "Table 15" }, { name: "Anju", table: "Table 15" }, { name: "Jagdish ®", table: "Table 15" }, { name: "Jibran", table: "Table 15" }, { name: "Clayton", table: "Table 15" }, { name: "Melissa", table: "Table 15" }, { name: "Liju", table: "Table 15" }, { name: "Phinson", table: "Table 15" },
+            { name: "Waheed", table: "Table 16" }, { name: "Kavita", table: "Table 16" }, { name: "Ailen", table: "Table 16" }, { name: "Marvin", table: "Table 16" }, { name: "Yusaf", table: "Table 16" }, { name: "Ahmad", table: "Table 16" }, { name: "Zain", table: "Table 16" }, { name: "Veena", table: "Table 16" }, { name: "Arif", table: "Table 16" },
+            { name: "Sushmita", table: "Table 17" }, { name: "Sushmita", table: "Table 17" }, { name: "Shaikha", table: "Table 17" }, { name: "Shaikha (mom)", table: "Table 17" }, { name: "Herta", table: "Table 17" }, { name: "Melissa Pereira", table: "Table 17" }, { name: "Shaima", table: "Table 17" }, { name: "Jane Vax", table: "Table 17" }, { name: "Jessica Jesudason", table: "Table 17" }, { name: "Ruby", table: "Table 17" },
+            { name: "Dr. Charly", table: "Table 18" }, { name: "Dr. Jyoti", table: "Table 18" }, { name: "Anees Ahmed", table: "Table 18" }, { name: "Anees Ahmed", table: "Table 18" }, { name: "Dr.Sahish", table: "Table 18" }, { name: "Dr.Sahish", table: "Table 18" }, { name: "Gokul", table: "Table 18" }, { name: "Dr. Sheila", table: "Table 18" }, { name: "Edward", table: "Table 18" }, { name: "Shiney", table: "Table 18" },
+            { name: "Jason Naidu", table: "Table 19" }, { name: "Nikita", table: "Table 19" }, { name: "Ashang", table: "Table 19" }, { name: "Stafy", table: "Table 19" }, { name: "Christine", table: "Table 19" }, { name: "Rabin", table: "Table 19" }, { name: "Joel George", table: "Table 19" }, { name: "Aleeshia", table: "Table 19" }, { name: "Nash", table: "Table 19" }, { name: "Stan", table: "Table 19" },
+            { name: "Yirm", table: "Table 20" }, { name: "Nihal", table: "Table 20" }, { name: "Nishita", table: "Table 20" }, { name: "Nikhil M", table: "Table 20" }, { name: "Nikhil M + 1", table: "Table 20" }, { name: "Aaron", table: "Table 20" }, { name: "Akanksha", table: "Table 20" }, { name: "Anna", table: "Table 20" }, { name: "Joel Jose", table: "Table 20" }, { name: "Joshua", table: "Table 20" },
+            { name: "Ignacia Darko", table: "Table 21" }, { name: "Denis Darko", table: "Table 21" }, { name: "CT", table: "Table 21" }, { name: "Falhan", table: "Table 21" }, { name: "Iona", table: "Table 21" }, { name: "Ricardo", table: "Table 21" }, { name: "Lizelle", table: "Table 21" }, { name: "Marija", table: "Table 21" }, { name: "Emmanuel", table: "Table 21" }, { name: "Talent", table: "Table 21" },
+            { name: "Venancio", table: "Table 22" }, { name: "Mitchelle", table: "Table 22" }, { name: "Venancio(daughter)", table: "Table 22" }, { name: "Shorn", table: "Table 22" }, { name: "Stella", table: "Table 22" }, { name: "Alejandra", table: "Table 22" }, { name: "Alejandra Mom", table: "Table 22" }, { name: "Myra", table: "Table 22" }, { name: "Swaroop", table: "Table 22" },
+            { name: "Kiru", table: "Table 23" }, { name: "Sarah", table: "Table 23" }, { name: "Kimberly Fernandes", table: "Table 23" }, { name: "Immanuel", table: "Table 23" }, { name: "Beulah", table: "Table 23" }, { name: "Nathan", table: "Table 23" }, { name: "Christopher Thiagraj", table: "Table 23" }, { name: "Lily", table: "Table 23" }, { name: "Johnes", table: "Table 23" }, { name: "Theophi", table: "Table 23" },
+            { name: "Rejit M Thomas", table: "Table 24" }, { name: "Rejit M Thomas", table: "Table 24" }, { name: "Viju varghese", table: "Table 24" }, { name: "Viju varghese", table: "Table 24" }, { name: "Abraham Thomas Jolly Thomas", table: "Table 24" }, { name: "Abraham Thomas Jolly Thomas", table: "Table 24" }, { name: "Jubel Jaison Thomas", table: "Table 24" }, { name: "Jubel Jaison Thomas", table: "Table 24" }, { name: "Soji Thomas", table: "Table 24" }, { name: "Soji Thomas", table: "Table 24" },
+            { name: "Christy", table: "Table 25" }, { name: "Sijo", table: "Table 25" }, { name: "Shibu", table: "Table 25" }, { name: "Sharon", table: "Table 25" }, { name: "Jince", table: "Table 25" }, { name: "Vinod & Manoj john", table: "Table 25" }, { name: "Vinod & Manoj john", table: "Table 25" }, { name: "BIBU THOMAS AND JIKKY JOHN", table: "Table 25" }, { name: "BIBU THOMAS AND JIKKY JOHN", table: "Table 25" }, { name: "Teena", table: "Table 25" },
+            { name: "Anu Thomas", table: "Table 26" }, { name: "Betty", table: "Table 26" }, { name: "Sunil John", table: "Table 26" }, { name: "Sunil John", table: "Table 26" }, { name: "Jolly Philips", table: "Table 26" }, { name: "Sajukumar Dennison", table: "Table 26" }, { name: "Vipin Joe", table: "Table 26" }, { name: "REJI THOMAS /JOYCE.", table: "Table 26" }, { name: "REJI THOMAS /JOYCE.", table: "Table 26" }, { name: "Prince", table: "Table 26" },
+            { name: "Mino Jacob & Bindu Mino Jacob", table: "Table 27" }, { name: "Mino Jacob & Bindu Mino Jacob", table: "Table 27" }, { name: "Anil Joseph", table: "Table 27" }, { name: "Anil Joseph", table: "Table 27" }, { name: "ANSAH SHIBU MATHEW", table: "Table 27" }, { name: "Dona Saji", table: "Table 27" }, { name: "Rachel George", table: "Table 27" }, { name: "Hobee Leela Kuriakose", table: "Table 27" }, { name: "John Mammen", table: "Table 27" }, { name: "Sumith", table: "Table 27" },
+            { name: "Rajan Betty", table: "Table 28" }, { name: "Rajan Betty", table: "Table 28" }, { name: "Battery house employees", table: "Table 28" }, { name: "Battery house employees", table: "Table 28" }, { name: "Battery house employees", table: "Table 28" }, { name: "Battery house employees", table: "Table 28" }, { name: "Battery house employees", table: "Table 28" }, { name: "Daniel P V", table: "Table 28" }, { name: "Thomas T K (Boby)", table: "Table 28" }, { name: "Johnson", table: "Table 28" }
+        ];
+
+        // --- Logic ---
+        const processData = (data) => {
+            const nameCounts = new Map();
+            data.forEach(item => {
+                const normalized = item.name.trim();
+                const clean = normalized.replace(/®/g, '').trim().toLowerCase();
+                nameCounts.set(clean, (nameCounts.get(clean) || 0) + 1);
+            });
+
+            const nameTracker = new Map(); 
+            return data.map(item => {
+                const normalizedName = item.name.trim();
+                const hasMark = normalizedName.includes('®');
+                const cleanBase = normalizedName.replace(/®/g, '').trim();
+                const cleanKey = cleanBase.toLowerCase();
+                
+                let displayName = cleanBase;
+                const totalCount = nameCounts.get(cleanKey) || 0;
+
+                if (totalCount > 1) {
+                    const currentCount = (nameTracker.get(cleanKey) || 0) + 1;
+                    nameTracker.set(cleanKey, currentCount);
+                    displayName = `${cleanBase} ${currentCount}`;
+                }
+
+                return {
+                    originalName: item.name, 
+                    cleanName: displayName,
+                    hasMark: hasMark, // Kept in data, ignored in UI
+                    table: item.table,
+                    tableNum: parseInt(item.table.replace(/\D/g, '')) || 999
+                };
+            });
+        };
+
+        const guests = processData(rawData);
+        
+        const guestsByTable = guests.reduce((acc, guest) => {
+            if (!acc[guest.table]) acc[guest.table] = [];
+            acc[guest.table].push(guest);
+            return acc;
+        }, {});
+
+        guests.sort((a, b) => {
+            if (a.tableNum !== b.tableNum) return a.tableNum - b.tableNum;
+            return a.cleanName.localeCompare(b.cleanName);
+        });
+
+        // --- DOM Elements ---
+        const guestListEl = document.getElementById('guestList');
+        const searchInput = document.getElementById('searchInput');
+        const clearBtn = document.getElementById('clearBtn');
+        const emptyState = document.getElementById('emptyState');
+        const tableCountEl = document.getElementById('tableCount');
+        const searchCountPill = document.getElementById('searchCountPill');
+        const searchCountEl = document.getElementById('searchCount');
+        const searchWrapper = document.getElementById('searchWrapper');
+        const mainHeader = document.getElementById('mainHeader');
+        const fixedLogo = document.getElementById('fixedLogo');
+        const logoSvg = fixedLogo.querySelector('.logo-svg');
+        
+        // Modal Elements
+        const modal = document.getElementById('modal');
+        const modalClose = document.getElementById('modalClose');
+        const modalTitle = document.getElementById('modalTableTitle');
+        const modalGuestList = document.getElementById('modalGuestList');
+
+        // --- Stats & Rendering ---
+
+        const updateStats = () => {
+            tableCountEl.textContent = `${Object.keys(guestsByTable).length} Tables`;
+        };
+
+        const renderList = (data, searchTerm = '') => {
+            guestListEl.innerHTML = '';
+            
+            if (data.length === 0) {
+                emptyState.classList.add('visible');
+            } else {
+                emptyState.classList.remove('visible');
+                
+                const fragment = document.createDocumentFragment();
+
+                data.forEach((guest, index) => {
+                    const li = document.createElement('li');
+                    
+                    if (index < 20) {
+                        li.style.animation = `fadeIn 0.5s var(--ease-snap) ${index * 0.04}s backwards`;
+                    }
+                    
+                    let displayName = guest.cleanName;
+                    
+                    if (searchTerm) {
+                        const regex = new RegExp(`(${searchTerm})`, 'gi');
+                        displayName = displayName.replace(regex, '<span class="highlight">$1</span>');
+                    }
+
+                    // Dietary tags removed from display logic as requested
+                    li.innerHTML = `
+                        <div class="guest-card" onclick="openTableModal('${guest.table}')">
+                            <div class="guest-info">
+                                <div class="guest-name">${displayName}</div>
+                            </div>
+                            <div class="table-assignment">
+                                <span class="table-label">Table</span>
+                                <span class="table-number">${guest.tableNum}</span>
+                            </div>
+                        </div>
+                    `;
+                    fragment.appendChild(li);
+                });
+
+                guestListEl.appendChild(fragment);
+            }
+        };
+
+        // --- Search Logic ---
+        const handleSearch = (e) => {
+            const term = e.target.value.toLowerCase().trim();
+            const filtered = guests.filter(g => 
+                g.cleanName.toLowerCase().includes(term) || 
+                g.table.toLowerCase().includes(term)
+            );
+            
+            renderList(filtered, term);
+            
+            if (term.length > 0) {
+                searchCountEl.textContent = `${filtered.length} Found`;
+                searchCountPill.classList.add('visible');
+            } else {
+                searchCountPill.classList.remove('visible');
+            }
+
+            if(term.length > 0 && window.scrollY > 150) {
+                 window.scrollTo({top: 150, behavior: 'smooth'});
+            }
+        };
+
+        const clearSearch = () => {
+            searchInput.value = '';
+            renderList(guests);
+            searchCountPill.classList.remove('visible');
+            searchInput.focus();
+        };
+
+        // --- Scroll Interactions (Logo & Header) ---
+        let lastScrollTop = 0;
+        const scrollThreshold = 10;
+        const logoTriggerHeight = 80;
+
+        window.addEventListener('scroll', () => {
+            const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+            
+            // 1. Logo & Header Morphing Logic
+            if (scrollTop > logoTriggerHeight) {
+                mainHeader.classList.add('minimized');
+                fixedLogo.classList.add('visible');
+            } else {
+                mainHeader.classList.remove('minimized');
+                fixedLogo.classList.remove('visible');
+            }
+
+            // 2. Subtle Logo Movement (Parallax/Shimmer)
+            if (scrollTop > logoTriggerHeight) {
+                // Gentle movement using sine waves for a fluid "floating" effect
+                const moveX = Math.sin(scrollTop * 0.003) * 3;
+                const moveY = Math.cos(scrollTop * 0.002) * 3;
+                const rotate = Math.sin(scrollTop * 0.001) * 2;
+                logoSvg.style.transform = `translate(${moveX}px, ${moveY}px) rotate(${rotate}deg)`;
+            }
+
+            // 3. Search Bar Hiding Logic
+            if (Math.abs(scrollTop - lastScrollTop) > scrollThreshold) {
+                if (scrollTop > lastScrollTop && scrollTop > 100) {
+                    searchWrapper.classList.add('hide-nav');
+                } else {
+                    searchWrapper.classList.remove('hide-nav');
+                }
+                lastScrollTop = scrollTop <= 0 ? 0 : scrollTop;
+            }
+        }, { passive: true });
+
+        // --- Modal Logic ---
+        window.openTableModal = (tableName) => {
+            const tableGuests = guestsByTable[tableName];
+            if (!tableGuests) return;
+
+            modalTitle.textContent = tableName;
+            modalGuestList.innerHTML = '';
+            
+            tableGuests.sort((a,b) => a.cleanName.localeCompare(b.cleanName));
+
+            const fragment = document.createDocumentFragment();
+            tableGuests.forEach(g => {
+                const initial = g.cleanName.charAt(0).toUpperCase();
+                const li = document.createElement('li');
+                li.className = 'table-guest-item';
+                li.innerHTML = `
+                    <div class="avatar-initial">${initial}</div>
+                    <div class="table-guest-name">${g.cleanName}</div>
+                `;
+                fragment.appendChild(li);
+            });
+            modalGuestList.appendChild(fragment);
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden'; 
+        };
+
+        const closeModal = () => {
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+        };
+
+        // --- Event Listeners ---
+        searchInput.addEventListener('input', handleSearch);
+        clearBtn.addEventListener('click', clearSearch);
+        modalClose.addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => {
+            if(e.target === modal) closeModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if(e.key === 'Escape') closeModal();
+        });
+
+        // --- Init ---
+        updateStats();
+        renderList(guests);
+
+    </script>
+</body>
+</html>
